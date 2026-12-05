@@ -1,168 +1,113 @@
-# UniFix — Django Account Feature (IM2 Phase 1)
+# UniFix
 
-UniFix is a centralized university IT support, equipment maintenance, and equipment borrowing portal proposed for Cebu Institute of Technology – University (CIT-U).
+UniFix is a university IT support portal for Cebu Institute of Technology – University (CIT-U). Its Project Development 2 core feature is the support-ticket workflow: University Personnel submit and track IT issues, IT Support Administrators triage and assign tickets, and assigned IT Technicians record work and resolution updates.
 
-This starter project implements the **Account Feature** required for the first IM2 development phase:
+## Core feature: support tickets
 
-- Account registration with required username, first name, last name, valid email, password confirmation, and optional department/contact details.
-- Django's built-in password hashing and authentication.
-- Login and POST-based logout.
-- Role-based dashboards for University Personnel, IT Support Administrators, IT Technicians, and System Administrators.
-- Dashboard access protection using login checks and role checks.
-- A profile page and self-service profile editing for the currently logged-in user.
-- PostgreSQL database configuration. SQLite is not configured.
+- Personnel can create a ticket, view its history, edit or delete it while it is pending, and see messages from IT.
+- IT Support Administrators can review the full queue, set priority and status, assign an active technician, add updates, and delete tickets when needed.
+- Technicians can see only tickets assigned to them and record work updates and resolution notes.
+- System Administrators can review and manage the ticket queue.
+- Ticket records and their updates are stored in PostgreSQL. Each ticket is linked to its reporter; optional assignment and update-author relationships link to user accounts.
+- Ticket pages require login. Ticket attachments are served through an access-controlled view.
 
-The ticket submission, technician workflow, equipment borrowing/return transactions, notifications, maintenance history, and analytics are shown as planned modules only. They are **not implemented in this Account Feature phase**.
+## Standard account features
 
-## 1. Requirements
+The project also includes registration, login/logout, role-based dashboards, and self-service profile viewing and editing. Public registration creates a University Personnel account. Authorized staff assign elevated roles through Django Admin.
 
-- Python 3.10 or later (Python 3.12+ is required if you choose Django 6.x; this project pins Django 5.2.19).
-- PostgreSQL 14 or later.
-- Visual Studio Code.
-- Internet connection for installing Python packages.
+## Requirements
 
-## 2. Open the project in VS Code
+- Python 3.10 or later
+- PostgreSQL 14 or later (Supabase PostgreSQL is also supported)
+- Visual Studio Code or another Python editor
+- Internet access to install Python dependencies
 
-1. Extract the `UniFix_Django_Project.zip` file.
-2. Open VS Code.
-3. Select **File → Open Folder** and choose the extracted `UniFix_Django_Project` folder.
-4. Open **Terminal → New Terminal**.
+## Local setup
 
-## 3. Create and activate a virtual environment (Windows)
+1. Clone this repository and open its folder in a terminal.
+2. Create and activate a virtual environment:
 
-```powershell
-py -m venv .venv
-.venv\Scripts\Activate.ps1
-```
+   ```powershell
+   py -m venv .venv
+   .venv\Scripts\Activate.ps1
+   ```
 
-If PowerShell blocks activation, use Command Prompt instead:
+3. Install the dependencies:
 
-```bat
-.venv\Scripts\activate.bat
-```
+   ```powershell
+   python -m pip install --upgrade pip
+   pip install -r requirements.txt
+   ```
 
-## 4. Install the dependencies
+4. Create a PostgreSQL database and user, or provision a Supabase PostgreSQL database. For a local PostgreSQL installation, a typical setup is:
 
-```powershell
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-```
+   ```sql
+   CREATE USER unifix_user WITH PASSWORD 'change-this-password';
+   CREATE DATABASE unifix_db OWNER unifix_user;
+   ```
 
-## 5. Create the PostgreSQL database
+5. Copy `.env.example` to `.env` and enter the database connection values and a random Django secret key. Keep `.env` private; it is excluded by `.gitignore`. Use `DB_SSLMODE=prefer` for a local PostgreSQL server and `DB_SSLMODE=require` for Supabase or another server requiring TLS.
 
-Make sure the PostgreSQL service is running. Open pgAdmin's Query Tool or `psql` and execute the following SQL. Change the sample password before using it:
+   ```env
+   DJANGO_SECRET_KEY=replace-with-a-long-random-secret
+   DJANGO_DEBUG=True
+   DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
+   DB_NAME=unifix_db
+   DB_USER=unifix_user
+   DB_PASSWORD=change-this-password
+   DB_HOST=127.0.0.1
+   DB_PORT=5432
+   DB_SSLMODE=prefer
+   ```
 
-```sql
-CREATE USER unifix_user WITH PASSWORD 'change-this-password';
-CREATE DATABASE unifix_db OWNER unifix_user;
-```
+6. Create the tables and first administrator account:
 
-If the user or database already exists, do not run the corresponding `CREATE` command again. You can instead update the existing user's password and database ownership in pgAdmin.
+   ```powershell
+   python manage.py migrate
+   python manage.py createsuperuser
+   ```
 
-## 6. Configure the environment variables
+7. Start the development server:
 
-1. In the project root, make a copy of `.env.example`.
-2. Rename the copy to `.env`.
-3. Set the PostgreSQL database name, username, password, host, and port to match your PostgreSQL setup.
-4. Replace `DJANGO_SECRET_KEY` with a long random secret value.
+   ```powershell
+   python manage.py runserver
+   ```
 
-Example local configuration:
+   Open `http://127.0.0.1:8000/`. Registration is at `/accounts/register/`; Django Admin is at `/admin/`.
 
-```env
-DJANGO_SECRET_KEY=use-a-long-random-secret-value-here
-DJANGO_DEBUG=True
-DJANGO_ALLOWED_HOSTS=127.0.0.1,localhost
-DB_NAME=unifix_db
-DB_USER=unifix_user
-DB_PASSWORD=change-this-password
-DB_HOST=127.0.0.1
-DB_PORT=5432
-```
+## Ticket workflow
 
-Do not upload `.env` to GitHub. It is excluded by `.gitignore`.
+1. Register and sign in as University Personnel.
+2. Choose **Submit a ticket**, enter the issue details, and optionally attach an image up to 5 MB.
+3. View the ticket and its update history from **My tickets**. While the ticket is pending, its reporter can edit or delete it.
+4. An IT Support Administrator opens the ticket queue, sets its priority/status, assigns an active technician, and can leave a note for the reporter.
+5. The assigned IT Technician opens **Assigned tickets**, records troubleshooting or repair work, and adds resolution notes before marking a ticket resolved.
+6. The reporter can return to the ticket page to view status changes and updates.
 
-## 7. Create database tables
+To create operational test accounts, register personnel accounts through the UI. A System Administrator can assign **IT Support Administrator** and **IT Technician** roles in Django Admin. Do not use public registration to assign privileged roles.
 
-Run these commands in the VS Code terminal:
-
-```powershell
-python manage.py migrate
-```
-
-## 8. Create the first System Administrator account
-
-```powershell
-python manage.py createsuperuser
-```
-
-Enter the username, email, and password. Django hashes the password. A superuser is automatically assigned the **System Administrator** UniFix role.
-
-## 9. Run UniFix
-
-```powershell
-python manage.py runserver
-```
-
-Open these addresses in your browser:
-
-- Portal: http://127.0.0.1:8000/
-- Login: http://127.0.0.1:8000/accounts/login/
-- Registration: http://127.0.0.1:8000/accounts/register/
-- Django Admin: http://127.0.0.1:8000/admin/
-
-## 10. Create and assign the other roles
-
-Public registration always creates a **University Personnel** account. This prevents visitors from choosing privileged roles for themselves.
-
-To create IT Support Administrator or IT Technician accounts:
-
-1. Log in using the System Administrator account.
-2. Open http://127.0.0.1:8000/admin/.
-3. Select **Users → Add user** or open an existing user.
-4. Set the role to **IT Support Administrator** or **IT Technician**.
-5. Save the user.
-
-Only authorized administrators should assign these roles. The `is_staff` permission controls access to Django Admin separately from the UniFix role.
-
-## 11. Account Feature routes
+## Routes
 
 | Route | Purpose | Access |
 |---|---|---|
 | `/accounts/register/` | Create an account | Public |
-| `/accounts/login/` | Log in | Public |
-| `/accounts/logout/` | End the session (POST only) | Logged-in users |
-| `/accounts/dashboard/` | Redirect to the user's role dashboard | Logged-in users |
-| `/accounts/dashboard/personnel/` | University Personnel dashboard | University Personnel |
-| `/accounts/dashboard/it-admin/` | IT Support Administrator dashboard | IT Support Administrator |
-| `/accounts/dashboard/technician/` | IT Technician dashboard | IT Technician |
-| `/accounts/dashboard/system-admin/` | System Administrator dashboard | System Administrator |
-| `/accounts/profile/` | View own profile | Logged-in users |
-| `/accounts/profile/edit/` | Edit own profile | Logged-in users |
+| `/accounts/login/` | Sign in | Public |
+| `/accounts/logout/` | End the session | Signed-in users, POST only |
+| `/accounts/dashboard/` | Open the dashboard for the user's role | Signed-in users |
+| `/accounts/profile/` | View own profile | Signed-in users |
+| `/accounts/profile/edit/` | Edit own profile | Signed-in users |
+| `/tickets/` | List own, assigned, or queued tickets | Signed-in users, role-scoped |
+| `/tickets/new/` | Submit a support ticket | University Personnel |
+| `/tickets/<id>/` | View a ticket and its updates | Reporter, assigned technician, IT Support Administrator, or System Administrator |
 
-Trying to open a dashboard for a different role returns **403 Forbidden**. Profile pages use `request.user`, so users cannot provide another user's ID to edit somebody else's profile.
+## Data and security notes
 
-## 12. Run the account tests
+- Django models and migrations persist users, tickets, and ticket updates in PostgreSQL.
+- Forms validate required ticket details, description length, image format, and image size. Resolving a ticket requires resolution notes.
+- Role checks and owner/assignee querysets limit ticket access. Ticket deletion uses POST and CSRF protection.
+- Passwords use Django's authentication hashing and configured password validators.
+- `requirements.txt` lists the Django, PostgreSQL driver, environment, and image dependencies.
 
-With PostgreSQL configured and the virtual environment active:
+## Project scope
 
-```powershell
-python manage.py test accounts
-```
-
-The tests cover registration/password hashing, login protection for profile pages, role-based dashboard restrictions, and profile access.
-
-## 13. Useful commands
-
-```powershell
-python manage.py check
-python manage.py makemigrations
-python manage.py migrate
-python manage.py createsuperuser
-```
-
-## Notes for the project presentation
-
-- **Backend and frontend:** Django views, forms, authentication, and Django templates.
-- **Database:** PostgreSQL.
-- **Security:** CSRF protection, session authentication, Django password hashing, password validators, login-required views, and role-based dashboard authorization.
-- **Phase scope:** This folder provides the Account Feature only. The ticketing and equipment borrowing modules can be implemented in later phases using separate models and workflows.
+The support-ticket feature is the Project Development 2 vertical slice. Equipment borrowing, equipment inventory, maintenance history, notifications, and analytics remain future features.
