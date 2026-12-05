@@ -26,7 +26,7 @@ class SupportTicket(models.Model):
         PENDING = "PENDING", "Pending"
         ACKNOWLEDGED = "ACKNOWLEDGED", "Acknowledged"
         IN_PROGRESS = "IN_PROGRESS", "In Progress"
-        RESOLVED = "RESOLVED", "Resolved"
+        RESOLVED = "RESOLVED", "Resolved / Done"
         CLOSED = "CLOSED", "Closed"
         REJECTED = "REJECTED", "Rejected"
 

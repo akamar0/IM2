@@ -1,12 +1,13 @@
 # UniFix
 
-UniFix is a university IT support portal for Cebu Institute of Technology – University (CIT-U). Its Project Development 2 core feature is the support-ticket workflow: University Personnel submit and track IT issues, IT Support Administrators triage and assign tickets, and assigned IT Technicians record work and resolution updates.
+UniFix is a university IT support portal for Cebu Institute of Technology – University (CIT-U). Its Project Development 2 core feature is the support-ticket workflow: University Personnel submit and track IT issues, and IT Support Administrators review reports, record fixes, and return resolved tickets to their original reporters.
 
 ## Core feature: support tickets
 
 - Personnel can create a ticket, view its history, edit or delete it while it is pending, and see messages from IT.
-- IT Support Administrators can review the full queue, set priority and status, assign an active technician, add updates, and delete tickets when needed.
-- Technicians can see only tickets assigned to them and record work updates and resolution notes.
+- IT Support Administrators can review the full queue, set priority and status, add notes for the reporter, and mark fixed issues **Resolved / Done** with resolution notes.
+- Once an administrator resolves a ticket, its original reporter sees the new status, resolution notes, and update history on **My tickets**.
+- The admin ticket form does not include a technician-assignment control.
 - System Administrators can review and manage the ticket queue.
 - Ticket records and their updates are stored in PostgreSQL. Each ticket is linked to its reporter; optional assignment and update-author relationships link to user accounts.
 - Ticket pages require login. Ticket attachments are served through an access-controlled view.
@@ -80,9 +81,9 @@ The project also includes registration, login/logout, role-based dashboards, and
 1. Register and sign in as University Personnel.
 2. Choose **Submit a ticket**, enter the issue details, and optionally attach an image up to 5 MB.
 3. View the ticket and its update history from **My tickets**. While the ticket is pending, its reporter can edit or delete it.
-4. An IT Support Administrator opens the ticket queue, sets its priority/status, assigns an active technician, and can leave a note for the reporter.
-5. The assigned IT Technician opens **Assigned tickets**, records troubleshooting or repair work, and adds resolution notes before marking a ticket resolved.
-6. The reporter can return to the ticket page to view status changes and updates.
+4. The ticket appears in the IT Support Administrator's queue for review.
+5. The administrator records the fix in resolution notes and selects **Resolved / Done**.
+6. The reporter sees the resolved status, fix details, and update history in **My tickets**.
 
 To create operational test accounts, register personnel accounts through the UI. A System Administrator can assign **IT Support Administrator** and **IT Technician** roles in Django Admin. Do not use public registration to assign privileged roles.
 
@@ -96,9 +97,9 @@ To create operational test accounts, register personnel accounts through the UI.
 | `/accounts/dashboard/` | Open the dashboard for the user's role | Signed-in users |
 | `/accounts/profile/` | View own profile | Signed-in users |
 | `/accounts/profile/edit/` | Edit own profile | Signed-in users |
-| `/tickets/` | List own, assigned, or queued tickets | Signed-in users, role-scoped |
+| `/tickets/` | List own tickets or the support queue | Signed-in users, role-scoped |
 | `/tickets/new/` | Submit a support ticket | University Personnel |
-| `/tickets/<id>/` | View a ticket and its updates | Reporter, assigned technician, IT Support Administrator, or System Administrator |
+| `/tickets/<id>/` | View a ticket, status, resolution, and updates | Reporter, IT Support Administrator, or System Administrator; existing assigned technicians retain access to their tickets |
 
 ## Data and security notes
 

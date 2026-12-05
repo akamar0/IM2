@@ -89,10 +89,10 @@ def it_admin_dashboard(request):
     return render_dashboard(
         request,
         title="IT Support Administrator Dashboard",
-        subtitle="Coordinate university support requests, technician assignments, and equipment borrowing.",
+        subtitle="Review staff reports, record fixes, and return resolved tickets to their reporters.",
         role_label="IT Support Administrator",
         cards=[
-            {"icon": "▤", "title": "Support Ticket Queue", "description": "Review reports, set priority and status, assign technicians, and send progress updates.", "url": reverse_lazy("tickets:list"), "action": "Open ticket queue"},
+            {"icon": "▤", "title": "Support Ticket Queue", "description": "Review staff reports, update their status, and mark fixed issues as Resolved / Done with notes for the reporter.", "url": reverse_lazy("tickets:list"), "action": "Open ticket queue"},
             {"icon": "⇄", "title": "Borrowing Requests", "description": "Review equipment availability and approve or reject borrowing requests.", "status": "Next development phase"},
             {"icon": "▦", "title": "Equipment Records", "description": "Maintain equipment availability, condition, and maintenance history.", "status": "Next development phase"},
         ],

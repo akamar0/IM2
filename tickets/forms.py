@@ -1,7 +1,6 @@
 from django import forms
 from django.core.exceptions import ValidationError
 
-from accounts.models import User
 from .models import SupportTicket
 
 
@@ -54,29 +53,20 @@ class TicketAdminUpdateForm(forms.ModelForm):
         required=False,
         min_length=3,
         max_length=1000,
-        label="Update for the reporter (optional)",
-        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Add an assignment or progress note visible to the reporter."}),
+        label="Update for the staff member (optional)",
+        widget=forms.Textarea(attrs={"rows": 3, "placeholder": "Add a note about your review or the fix."}),
     )
 
     class Meta:
         model = SupportTicket
         fields = (
             "category", "equipment_name", "subject", "description", "attachment",
-            "priority", "status", "assigned_to", "resolution_notes",
+            "priority", "status", "resolution_notes",
         )
         widgets = {
             "description": forms.Textarea(attrs={"rows": 5}),
-            "resolution_notes": forms.Textarea(attrs={"rows": 4, "placeholder": "Enter the final resolution when marking the ticket resolved."}),
+            "resolution_notes": forms.Textarea(attrs={"rows": 4, "placeholder": "Describe the fix before marking the ticket Resolved / Done."}),
         }
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["assigned_to"].queryset = User.objects.filter(
-            role=User.Role.IT_TECHNICIAN,
-            is_active=True,
-        ).order_by("first_name", "last_name", "username")
-        self.fields["assigned_to"].required = False
-        self.fields["assigned_to"].label = "Assign to technician"
 
     def clean_attachment(self):
         attachment = self.cleaned_data.get("attachment")
@@ -87,9 +77,7 @@ class TicketAdminUpdateForm(forms.ModelForm):
     def clean(self):
         cleaned = super().clean()
         if cleaned.get("status") == SupportTicket.Status.RESOLVED and not (cleaned.get("resolution_notes") or "").strip():
-            self.add_error("resolution_notes", "Resolution notes are required before marking a ticket as resolved.")
-        if cleaned.get("assigned_to") and cleaned.get("status") == SupportTicket.Status.PENDING:
-            cleaned["status"] = SupportTicket.Status.ACKNOWLEDGED
+            self.add_error("resolution_notes", "Resolution notes are required before marking a ticket Resolved / Done.")
         return cleaned
 
 

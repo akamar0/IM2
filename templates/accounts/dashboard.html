@@ -16,5 +16,5 @@
     <article class="module-card"><div class="module-icon">{{ item.icon }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.url %}<a class="button button-primary" href="{{ item.url }}">{{ item.action|default:"Open" }}</a>{% else %}<span class="module-status">{{ item.status }}</span>{% endif %}</article>
   {% endfor %}
 </div>
-<div class="info-banner"><strong>Support tickets</strong><span>Tickets submitted by personnel are visible to their reporter, IT Support Administrators, and the assigned technician.</span></div>
+<div class="info-banner"><strong>Support tickets</strong><span>New staff reports appear in the IT Support queue. When an administrator marks a ticket Resolved / Done, the reporter can see the status and resolution notes in My tickets.</span></div>
 {% endblock %}

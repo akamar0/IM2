@@ -30,3 +30,6 @@
 .ticket-row:hover .ticket-row-open span{transform:translateX(3px)}
 @media(max-width:700px){.ticket-toolbar{align-items:stretch;flex-direction:column;padding:15px}.ticket-filter{align-items:stretch}.ticket-filter-field{flex:1;min-width:0}.ticket-toolbar>.button{width:100%}.ticket-row{padding:16px}.ticket-row-header{align-items:flex-start}.ticket-row-title{font-size:15px}.ticket-row-footer{gap:7px 12px}}
 @media(max-width:440px){.ticket-filter{flex-direction:column}.ticket-filter-field{width:100%}.ticket-filter .button{width:100%}.ticket-row-header{flex-direction:column}.ticket-row-footer{align-items:flex-start;flex-direction:column}.ticket-row-open{margin-left:0}}
+.ticket-resolution-notice{display:flex;align-items:flex-start;gap:10px;margin:-7px 0 20px;padding:14px 16px;border:1px solid #c9ead8;border-radius:12px;background:#effaf3;color:#35654b;font-size:12px}
+.ticket-resolution-notice strong{flex:0 0 auto;color:#176b43}
+@media(max-width:560px){.ticket-resolution-notice{flex-direction:column;gap:3px}}

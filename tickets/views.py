@@ -63,7 +63,10 @@ def ticket_create(request):
             ticket.created_by = request.user
             ticket.department = request.user.department
             ticket.save()
-            messages.success(request, f"Ticket {ticket.ticket_number} was submitted successfully.")
+            messages.success(
+                request,
+                f"Ticket {ticket.ticket_number} was sent to IT Support for review. You can track it in My tickets.",
+            )
             return redirect("tickets:detail", pk=ticket.pk)
     else:
         form = TicketCreateForm()
@@ -131,7 +134,13 @@ def ticket_manage(request, pk):
                 if not note and old_status != updated.status:
                     note = f"Ticket status changed to {updated.get_status_display()}."
                 _record_update(updated, request.user, note)
-            messages.success(request, f"Ticket {ticket.ticket_number} was updated.")
+            if updated.status == SupportTicket.Status.RESOLVED and old_status != updated.status:
+                messages.success(
+                    request,
+                    f"Ticket {ticket.ticket_number} is marked Resolved / Done. The staff member can now see the resolution in My tickets.",
+                )
+            else:
+                messages.success(request, f"Ticket {ticket.ticket_number} was updated.")
             return redirect("tickets:detail", pk=ticket.pk)
     else:
         form = TicketAdminUpdateForm(instance=ticket)
