@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{% if is_technician %}Assigned tickets{% elif is_personnel %}My tickets{% else %}Ticket queue{% endif %}{% endblock %}
+{% block content %}
+<div class="page-heading">
+  <div class="section-kicker">UNIFIX SUPPORT</div>
+  <h1>{% if is_technician %}Assigned tickets{% elif is_personnel %}My tickets{% else %}Support ticket queue{% endif %}</h1>
+  <p class="muted">{% if is_technician %}Work on tickets assigned to your account.{% elif is_personnel %}Follow the support requests you submitted.{% else %}Review, prioritize, assign, and update support requests.{% endif %}</p>
+</div>
+<div class="ticket-toolbar">
+  <form method="get" class="ticket-filter"><label for="status">Filter by status</label><select id="status" name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button button-secondary" type="submit">Filter</button></form>
+  {% if is_personnel %}<a class="button button-primary" href="{% url 'tickets:create' %}">Submit a ticket</a>{% endif %}
+</div>
+{% if tickets %}
+  <div class="ticket-list">
+    {% for ticket in tickets %}
+      <a class="ticket-row" href="{% url 'tickets:detail' ticket.pk %}">
+        <div class="ticket-row-main"><span class="ticket-number">{{ ticket.ticket_number }}</span><strong>{{ ticket.subject }}</strong><span class="muted">{{ ticket.category|title }} · {{ ticket.equipment_name }}</span></div>
+        <div class="ticket-row-meta"><span class="status-badge status-{{ ticket.status|lower }}">{{ ticket.get_status_display }}</span><span class="muted">{{ ticket.created_at|date:"M j, Y" }}</span>{% if not is_personnel %}<span class="muted">Reporter: {{ ticket.created_by.display_name }}</span>{% endif %}</div>
+      </a>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state"><div class="module-icon">◷</div><h2>No tickets found</h2><p class="muted">{% if selected_status %}No tickets match this status filter.{% elif is_personnel %}You have not submitted a support ticket yet.{% elif is_technician %}No tickets are currently assigned to you.{% else %}The support queue is clear.{% endif %}</p>{% if is_personnel %}<a class="button button-primary" href="{% url 'tickets:create' %}">Submit your first ticket</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

@@ -77,9 +77,9 @@ def personnel_dashboard(request):
         subtitle="Your starting point for university IT support and equipment requests.",
         role_label="University Personnel",
         cards=[
-            {"icon": "▣", "title": "Technical Support", "description": "Submit and follow up on reports about defective computers, monitors, printers, projectors, and other equipment.", "status": "Next development phase"},
+            {"icon": "▣", "title": "Technical Support", "description": "Submit a support ticket and follow its status and IT updates.", "url": reverse_lazy("tickets:create"), "action": "Submit a ticket"},
+            {"icon": "◷", "title": "My Tickets", "description": "Review, edit, or delete your pending tickets and read updates from IT.", "url": reverse_lazy("tickets:list"), "action": "View my tickets"},
             {"icon": "↗", "title": "Borrow Equipment", "description": "Request temporary use of available items such as HDMI cables, TV remotes, monitors, and projectors.", "status": "Next development phase"},
-            {"icon": "◉", "title": "My Requests", "description": "Track request numbers, updates, approvals, and completion details in one place.", "status": "Next development phase"},
         ],
     )
 
@@ -92,7 +92,7 @@ def it_admin_dashboard(request):
         subtitle="Coordinate university support requests, technician assignments, and equipment borrowing.",
         role_label="IT Support Administrator",
         cards=[
-            {"icon": "▤", "title": "Support Ticket Queue", "description": "Review, categorize, prioritize, and assign incoming technical support tickets.", "status": "Next development phase"},
+            {"icon": "▤", "title": "Support Ticket Queue", "description": "Review reports, set priority and status, assign technicians, and send progress updates.", "url": reverse_lazy("tickets:list"), "action": "Open ticket queue"},
             {"icon": "⇄", "title": "Borrowing Requests", "description": "Review equipment availability and approve or reject borrowing requests.", "status": "Next development phase"},
             {"icon": "▦", "title": "Equipment Records", "description": "Maintain equipment availability, condition, and maintenance history.", "status": "Next development phase"},
         ],
@@ -107,7 +107,7 @@ def technician_dashboard(request):
         subtitle="View the work assigned to you and document technical resolutions.",
         role_label="IT Technician",
         cards=[
-            {"icon": "⌁", "title": "Assigned Tickets", "description": "Review support issues assigned to you and update their progress.", "status": "Next development phase"},
+            {"icon": "⌁", "title": "Assigned Tickets", "description": "Review only tickets assigned to you and record troubleshooting or repair progress.", "url": reverse_lazy("tickets:list"), "action": "View assigned tickets"},
             {"icon": "✓", "title": "Repair Records", "description": "Document inspections, troubleshooting steps, repairs, and final outcomes.", "status": "Next development phase"},
         ],
     )
@@ -123,6 +123,7 @@ def system_admin_dashboard(request):
         cards=[
             {"icon": "♙", "title": "Account and Role Management", "description": "Create and maintain accounts and assign authorized UniFix roles.", "status": "Available in Django Admin"},
             {"icon": "⚙", "title": "System Administration", "description": "Use the protected Django administration site for authorized system configuration.", "status": "Available in Django Admin"},
+            {"icon": "▤", "title": "Support Ticket Oversight", "description": "Review the ticket queue and assist IT Support Administrators with ticket management.", "url": reverse_lazy("tickets:list"), "action": "Open ticket queue"},
         ],
         )
 

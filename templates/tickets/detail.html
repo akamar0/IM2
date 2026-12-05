@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.ticket_number }}{% endblock %}
+{% block content %}
+<div class="page-heading ticket-detail-heading">
+  <div><div class="section-kicker">SUPPORT TICKET</div><h1>{{ ticket.subject }}</h1><p class="muted">{{ ticket.ticket_number }} · Submitted {{ ticket.created_at|date:"M j, Y, g:i A" }}</p></div>
+  <span class="status-badge status-{{ ticket.status|lower }}">{{ ticket.get_status_display }}</span>
+</div>
+<div class="ticket-detail-grid">
+  <section class="profile-card">
+    <h2>Issue details</h2>
+    <div class="detail-list">
+      <div><span>Reporter</span><strong>{{ ticket.created_by.display_name }}</strong></div>
+      <div><span>Department</span><strong>{{ ticket.department|default:"Not provided" }}</strong></div>
+      <div><span>Category</span><strong>{{ ticket.get_category_display }}</strong></div>
+      <div><span>Equipment / system</span><strong>{{ ticket.equipment_name }}</strong></div>
+      <div><span>Priority</span><strong>{{ ticket.get_priority_display }}</strong></div>
+      <div><span>Assigned technician</span><strong>{{ ticket.assigned_to.display_name|default:"Not assigned" }}</strong></div>
+      {% if ticket.resolved_at %}<div><span>Resolved</span><strong>{{ ticket.resolved_at|date:"M j, Y, g:i A" }}</strong></div>{% endif %}
+    </div>
+    <h3>Description</h3><p class="ticket-description">{{ ticket.description|linebreaksbr }}</p>
+    {% if ticket.attachment %}<p><a href="{% url 'tickets:attachment' ticket.pk %}">View attached image</a></p>{% endif %}
+    {% if ticket.resolution_notes %}<h3>Resolution notes</h3><p class="ticket-description">{{ ticket.resolution_notes|linebreaksbr }}</p>{% endif %}
+    <div class="button-row button-row-wrap">
+      {% if can_reporter_edit %}<a class="button button-secondary" href="{% url 'tickets:edit' ticket.pk %}">Edit ticket</a>{% endif %}
+      {% if can_manage %}<a class="button button-primary" href="{% url 'tickets:manage' ticket.pk %}">Manage ticket</a>{% endif %}
+      {% if can_technician_update %}<a class="button button-primary" href="{% url 'tickets:technician_update' ticket.pk %}">Add work update</a>{% endif %}
+      {% if can_reporter_edit or can_manage %}<form method="post" action="{% url 'tickets:delete' ticket.pk %}" onsubmit="return confirm('Delete this support ticket? This cannot be undone.');">{% csrf_token %}<button class="button button-danger" type="submit">Delete ticket</button></form>{% endif %}
+    </div>
+  </section>
+  <aside class="profile-card updates-card">
+    <h2>Ticket updates</h2>
+    {% if updates %}<ol class="update-timeline">{% for update in updates %}<li><div class="update-meta"><strong>{{ update.author.display_name }}</strong><time>{{ update.created_at|date:"M j, Y, g:i A" }}</time></div>{% if update.status_snapshot %}<span class="status-badge status-{{ update.status_snapshot|lower }}">{{ update.get_status_snapshot_display }}</span>{% endif %}<p>{{ update.message|linebreaksbr }}</p></li>{% endfor %}</ol>{% else %}<p class="muted">No updates have been posted yet.</p>{% endif %}
+  </aside>
+</div>
+<p class="back-link"><a href="{% url 'tickets:list' %}">← Back to tickets</a></p>
+{% endblock %}
