@@ -7,15 +7,24 @@
   <p class="muted">{% if is_technician %}Work on tickets assigned to your account.{% elif is_personnel %}Follow the support requests you submitted.{% else %}Review, prioritize, assign, and update support requests.{% endif %}</p>
 </div>
 <div class="ticket-toolbar">
-  <form method="get" class="ticket-filter"><label for="status">Filter by status</label><select id="status" name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select><button class="button button-secondary" type="submit">Filter</button></form>
+  <form method="get" class="ticket-filter">
+    <div class="ticket-filter-field"><label for="status">Filter by status</label><select id="status" name="status"><option value="">All statuses</option>{% for value,label in statuses %}<option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    <button class="button button-secondary" type="submit">Apply filter</button>
+  </form>
   {% if is_personnel %}<a class="button button-primary" href="{% url 'tickets:create' %}">Submit a ticket</a>{% endif %}
 </div>
 {% if tickets %}
   <div class="ticket-list">
     {% for ticket in tickets %}
       <a class="ticket-row" href="{% url 'tickets:detail' ticket.pk %}">
-        <div class="ticket-row-main"><span class="ticket-number">{{ ticket.ticket_number }}</span><strong>{{ ticket.subject }}</strong><span class="muted">{{ ticket.category|title }} · {{ ticket.equipment_name }}</span></div>
-        <div class="ticket-row-meta"><span class="status-badge status-{{ ticket.status|lower }}">{{ ticket.get_status_display }}</span><span class="muted">{{ ticket.created_at|date:"M j, Y" }}</span>{% if not is_personnel %}<span class="muted">Reporter: {{ ticket.created_by.display_name }}</span>{% endif %}</div>
+        <div class="ticket-row-header">
+          <div class="ticket-row-main"><span class="ticket-number">{{ ticket.ticket_number }}</span><h2 class="ticket-row-title">{{ ticket.subject }}</h2></div>
+          <span class="status-badge status-{{ ticket.status|lower }}">{{ ticket.get_status_display }}</span>
+        </div>
+        <div class="ticket-row-details">
+          <span>{{ ticket.get_category_display }}</span><span class="ticket-detail-separator" aria-hidden="true"></span><span>{{ ticket.equipment_name }}</span>
+        </div>
+        <div class="ticket-row-footer"><span>Submitted {{ ticket.created_at|date:"M j, Y" }}</span>{% if not is_personnel %}<span>Reporter: {{ ticket.created_by.display_name }}</span>{% endif %}<span class="ticket-row-open">View ticket <span aria-hidden="true">→</span></span></div>
       </a>
     {% endfor %}
   </div>
