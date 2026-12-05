@@ -118,6 +118,12 @@ class TicketTechnicianUpdateForm(forms.ModelForm):
 
     def clean(self):
         cleaned = super().clean()
+        if (
+            self.instance.pk
+            and self.instance.status == SupportTicket.Status.IN_PROGRESS
+            and cleaned.get("status") == SupportTicket.Status.ACKNOWLEDGED
+        ):
+            self.add_error("status", "A ticket in progress cannot move back to acknowledged.")
         if cleaned.get("status") == SupportTicket.Status.RESOLVED and not (cleaned.get("resolution_notes") or "").strip():
             self.add_error("resolution_notes", "Add resolution notes before resolving this ticket.")
         return cleaned

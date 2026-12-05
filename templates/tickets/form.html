@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="narrow-shell">
+  <div class="page-heading"><div class="section-kicker">SUPPORT REQUEST</div><h1>{{ page_title }}</h1><p class="muted">Give IT Support enough detail to understand and route the issue.</p></div>
+  <form method="post" enctype="multipart/form-data" class="form-card form-card-wide">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+    <div class="form-grid">
+      {% for field in form %}
+        <div class="form-field {% if field.name == 'description' or field.name == 'attachment' %}form-span-two{% endif %}">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="help-text">{{ field.help_text|safe }}</div>{% endif %}
+          {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <p class="help-text">Required fields are marked with an asterisk. Image attachments must be 5 MB or smaller.</p>
+    <div class="button-row"><a class="button button-secondary" href="{% if ticket %}{% url 'tickets:detail' ticket.pk %}{% else %}{% url 'tickets:list' %}{% endif %}">Cancel</a><button class="button button-primary" type="submit">{{ submit_label }}</button></div>
+  </form>
+</div>
+{% endblock %}
