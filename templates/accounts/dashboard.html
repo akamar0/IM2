@@ -7,14 +7,14 @@
 </section>
 <section class="welcome-panel">
   <div class="welcome-icon">U</div>
-  <div><div class="eyebrow">SIGNED IN AS {{ role_label|upper }}</div><h2>Welcome, {{ request.user.display_name }}.</h2><p>Your account is ready. The Account Feature is active; the operational modules will be added in the next development phases.</p></div>
+  <div><div class="eyebrow">SIGNED IN AS {{ role_label|upper }}</div><h2>Welcome, {{ request.user.display_name }}.</h2><p>Use your role workspace to submit, coordinate, or resolve university IT support tickets.</p></div>
   <a class="button button-light" href="{% url 'accounts:profile' %}">View profile</a>
 </section>
 <div class="section-title-row"><div><div class="section-kicker">YOUR WORKSPACE</div><h2>Available modules</h2></div><span class="muted small-text">Project phase 1 · Account Feature</span></div>
 <div class="dashboard-grid">
   {% for item in dashboard_cards %}
-    <article class="module-card"><div class="module-icon">{{ item.icon }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p><span class="module-status">{{ item.status }}</span></article>
+    <article class="module-card"><div class="module-icon">{{ item.icon }}</div><h3>{{ item.title }}</h3><p>{{ item.description }}</p>{% if item.url %}<a class="button button-primary" href="{{ item.url }}">{{ item.action|default:"Open" }}</a>{% else %}<span class="module-status">{{ item.status }}</span>{% endif %}</article>
   {% endfor %}
 </div>
-<div class="info-banner"><strong>Development note</strong><span>Technical ticket submission, ticket assignment, equipment borrowing, maintenance records, notifications, and analytics are planned UniFix modules. They are not included in this first Account Feature build yet.</span></div>
+<div class="info-banner"><strong>Support tickets</strong><span>Tickets submitted by personnel are visible to their reporter, IT Support Administrators, and the assigned technician.</span></div>
 {% endblock %}
