@@ -2,19 +2,49 @@
 {% block title %}{{ page_title }}{% endblock %}
 {% block content %}
 <div class="narrow-shell">
-  <div class="page-heading"><div class="section-kicker">{{ ticket.ticket_number }}</div><h1>{{ page_title }}</h1><p class="muted">Changes are saved to the ticket and shown in its update history.</p></div>
-  <form method="post" enctype="multipart/form-data" class="form-card form-card-wide">
-    {% csrf_token %}
-    {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
-    {% for field in form %}
-      <div class="form-field">
-        <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
-        {{ field }}
-        {% if field.help_text %}<div class="help-text">{{ field.help_text|safe }}</div>{% endif %}
-        {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+  <div class="page-heading"><div class="section-kicker">{{ ticket.ticket_number }}</div><h1>{{ page_title }}</h1><p class="muted">{% if admin_mode %}Review the staff report below. The submitted issue details are fixed; only the status and your report to the staff member can be changed.{% else %}Changes are saved to the ticket and shown in its update history.{% endif %}</p></div>
+  {% if admin_mode %}
+    <section class="profile-card admin-ticket-report">
+      <div class="admin-ticket-report-heading"><div><div class="section-kicker">ORIGINAL STAFF REPORT</div><h2>{{ ticket.subject }}</h2></div><span class="status-badge status-{{ ticket.status|lower }}">{{ ticket.get_status_display }}</span></div>
+      <div class="detail-list">
+        <div><span>Category</span><strong>{{ ticket.get_category_display }}</strong></div>
+        <div><span>Equipment / system</span><strong>{{ ticket.equipment_name }}</strong></div>
+        <div><span>Reported by</span><strong>{{ ticket.created_by.display_name }}</strong></div>
+        <div><span>Department</span><strong>{{ ticket.department|default:"Not provided" }}</strong></div>
+        <div><span>Priority</span><strong>{{ ticket.get_priority_display }}</strong></div>
+        <div><span>Submitted</span><strong>{{ ticket.created_at|date:"M j, Y, g:i A" }}</strong></div>
       </div>
-    {% endfor %}
-    <div class="button-row"><a class="button button-secondary" href="{% url 'tickets:detail' ticket.pk %}">Cancel</a><button class="button button-primary" type="submit">Save update</button></div>
-  </form>
+      <h3>Staff description</h3><p class="ticket-description">{{ ticket.description|linebreaksbr }}</p>
+      {% if ticket.attachment %}<p><a href="{% url 'tickets:attachment' ticket.pk %}">View staff attachment</a></p>{% endif %}
+    </section>
+    <form method="post" class="form-card form-card-wide admin-response-card">
+      {% csrf_token %}
+      <div class="section-kicker">ADMIN RESPONSE</div><h2>Report back to staff</h2>
+      <p class="muted">Your report will appear in the staff member's ticket update history. Explain the fix here before choosing Solve / Done.</p>
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+          {{ field }}
+          {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="button-row"><a class="button button-secondary" href="{% url 'tickets:detail' ticket.pk %}">Cancel</a><button class="button button-primary" type="submit">Send report to staff</button></div>
+    </form>
+  {% else %}
+    <form method="post" class="form-card form-card-wide">
+      {% csrf_token %}
+      {% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+      {% for field in form %}
+        <div class="form-field">
+          <label for="{{ field.id_for_label }}">{{ field.label }}{% if field.field.required %} <span aria-hidden="true">*</span>{% endif %}</label>
+          {{ field }}
+          {% if field.help_text %}<div class="help-text">{{ field.help_text|safe }}</div>{% endif %}
+          {% if field.errors %}<div class="field-errors">{{ field.errors }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      <div class="button-row"><a class="button button-secondary" href="{% url 'tickets:detail' ticket.pk %}">Cancel</a><button class="button button-primary" type="submit">Save update</button></div>
+    </form>
+  {% endif %}
 </div>
 {% endblock %}

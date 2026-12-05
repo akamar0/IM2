@@ -92,7 +92,7 @@ def it_admin_dashboard(request):
         subtitle="Review staff reports, record fixes, and return resolved tickets to their reporters.",
         role_label="IT Support Administrator",
         cards=[
-            {"icon": "▤", "title": "Support Ticket Queue", "description": "Review staff reports, update their status, and mark fixed issues as Resolved / Done with notes for the reporter.", "url": reverse_lazy("tickets:list"), "action": "Open ticket queue"},
+            {"icon": "▤", "title": "Support Ticket Queue", "description": "Review staff reports, update their status, and mark fixed issues Solve / Done with a report for the staff member.", "url": reverse_lazy("tickets:list"), "action": "Open ticket queue"},
             {"icon": "⇄", "title": "Borrowing Requests", "description": "Review equipment availability and approve or reject borrowing requests.", "status": "Next development phase"},
             {"icon": "▦", "title": "Equipment Records", "description": "Maintain equipment availability, condition, and maintenance history.", "status": "Next development phase"},
         ],

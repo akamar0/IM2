@@ -5,7 +5,7 @@
   <div><div class="section-kicker">SUPPORT TICKET</div><h1>{{ ticket.subject }}</h1><p class="muted">{{ ticket.ticket_number }} · Submitted {{ ticket.created_at|date:"M j, Y, g:i A" }}</p></div>
   <span class="status-badge status-{{ ticket.status|lower }}">{{ ticket.get_status_display }}</span>
 </div>
-{% if request.user == ticket.created_by and ticket.status == "RESOLVED" %}<div class="ticket-resolution-notice"><strong>Resolved / Done</strong><span>IT Support reviewed your report and marked the issue fixed. See the resolution notes and update history below.</span></div>{% endif %}
+{% if request.user == ticket.created_by and ticket.status == "RESOLVED" %}<div class="ticket-resolution-notice"><strong>Solve / Done</strong><span>IT Support reviewed your report and marked the issue fixed. See the report and update history below.</span></div>{% endif %}
 <div class="ticket-detail-grid">
   <section class="profile-card">
     <h2>Issue details</h2>
@@ -16,7 +16,7 @@
       <div><span>Equipment / system</span><strong>{{ ticket.equipment_name }}</strong></div>
       <div><span>Priority</span><strong>{{ ticket.get_priority_display }}</strong></div>
       {% if ticket.assigned_to %}<div><span>Assigned technician</span><strong>{{ ticket.assigned_to.display_name }}</strong></div>{% endif %}
-      {% if ticket.resolved_at %}<div><span>Resolved</span><strong>{{ ticket.resolved_at|date:"M j, Y, g:i A" }}</strong></div>{% endif %}
+      {% if ticket.resolved_at %}<div><span>Solved / Done</span><strong>{{ ticket.resolved_at|date:"M j, Y, g:i A" }}</strong></div>{% endif %}
     </div>
     <h3>Description</h3><p class="ticket-description">{{ ticket.description|linebreaksbr }}</p>
     {% if ticket.attachment %}<p><a href="{% url 'tickets:attachment' ticket.pk %}">View attached image</a></p>{% endif %}

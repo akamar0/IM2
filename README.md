@@ -5,8 +5,8 @@ UniFix is a university IT support portal for Cebu Institute of Technology – Un
 ## Core feature: support tickets
 
 - Personnel can create a ticket, view its history, edit or delete it while it is pending, and see messages from IT.
-- IT Support Administrators can review the full queue, set priority and status, add notes for the reporter, and mark fixed issues **Resolved / Done** with resolution notes.
-- Once an administrator resolves a ticket, its original reporter sees the new status, resolution notes, and update history on **My tickets**.
+- IT Support Administrators can review the full queue, change status, and send a report to the original staff member. Fixed issues can be marked **Solve / Done**.
+- The submitted category, equipment, subject, description, attachment, and priority are read-only to administrators. The staff member sees the status and admin report on **My tickets**.
 - The admin ticket form does not include a technician-assignment control.
 - System Administrators can review and manage the ticket queue.
 - Ticket records and their updates are stored in PostgreSQL. Each ticket is linked to its reporter; optional assignment and update-author relationships link to user accounts.
@@ -82,7 +82,7 @@ The project also includes registration, login/logout, role-based dashboards, and
 2. Choose **Submit a ticket**, enter the issue details, and optionally attach an image up to 5 MB.
 3. View the ticket and its update history from **My tickets**. While the ticket is pending, its reporter can edit or delete it.
 4. The ticket appears in the IT Support Administrator's queue for review.
-5. The administrator records the fix in resolution notes and selects **Resolved / Done**.
+5. The administrator writes a report describing the fix and selects **Solve / Done**.
 6. The reporter sees the resolved status, fix details, and update history in **My tickets**.
 
 To create operational test accounts, register personnel accounts through the UI. A System Administrator can assign **IT Support Administrator** and **IT Technician** roles in Django Admin. Do not use public registration to assign privileged roles.
